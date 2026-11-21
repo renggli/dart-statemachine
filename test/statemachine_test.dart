@@ -20,7 +20,7 @@ void main() {
       final machine = Machine<String>();
       final startState = machine.newStartState('a');
       final stopState = machine.newStopState('b');
-      check(machine.current).isNull();
+      check(machine.current).isNull;
       machine.start();
       check(machine.current).equals(startState);
       machine.stop();
@@ -66,7 +66,7 @@ void main() {
     test('unset state', () {
       machine.current = state1;
       machine.current = null;
-      check(machine.current).isNull();
+      check(machine.current).isNull;
     });
     test('states', () {
       check(machine.states).deepEquals([state1, state2]);
@@ -114,7 +114,7 @@ void main() {
           () => 'something else',
         ),
         (value) {
-          check(log).isEmpty();
+          check(log).isEmpty;
           check(value).equals('something else');
           check(machine.current).equals(stateA);
           log.add('a');
@@ -133,7 +133,7 @@ void main() {
       machine.start();
       await completerA.future;
       await completerB.future;
-      check(failed).isFalse();
+      check(failed).isFalse;
     });
     group('stream transitions', () {
       late StreamController<String> controllerA, controllerB, controllerC;
@@ -213,7 +213,7 @@ void main() {
       machine.start();
       await completerB.future;
       await completerC.future;
-      check(failed).isFalse();
+      check(failed).isFalse;
     });
     test('entry and exit', () {
       final log = <String>[];
@@ -265,10 +265,10 @@ void main() {
       machine.onBeforeTransition.listen((event) {
         check(event.machine).equals(machine);
         check(event.source).equals(machine.current);
-        check(event.isAborted).isFalse();
+        check(event.isAborted).isFalse;
         if (event.target == entryAbort || event.source == exitAbort) {
           event.abort();
-          check(event.isAborted).isTrue();
+          check(event.isAborted).isTrue;
         }
       });
       machine.onAfterTransition.listen((event) {
@@ -292,14 +292,14 @@ void main() {
       final afterQueue = StreamQueue(machine.onAfterTransition);
       machine.current = other;
       await check(beforeQueue).emits(
-        (it) => it.isA<BeforeTransitionEvent<Symbol>>().matchesBeforeTransition(
+        .it()..matchesBeforeTransition(
           machine: machine,
           source: start,
           target: other,
         ),
       );
       await check(afterQueue).emits(
-        (it) => it.isA<AfterTransitionEvent<Symbol>>().matchesAfterTransition(
+        .it()..matchesAfterTransition(
           machine: machine,
           source: start,
           target: other,
@@ -322,14 +322,14 @@ void main() {
             errors: ['Entry 1', 'Entry 2'],
           );
       await check(beforeQueue).emits(
-        (it) => it.isA<BeforeTransitionEvent<Symbol>>().matchesBeforeTransition(
+        .it()..matchesBeforeTransition(
           machine: machine,
           source: other,
           target: entryError,
         ),
       );
       await check(afterQueue).emits(
-        (it) => it.isA<AfterTransitionEvent<Symbol>>().matchesAfterTransition(
+        .it()..matchesAfterTransition(
           machine: machine,
           source: other,
           target: entryError,
@@ -353,14 +353,14 @@ void main() {
             errors: ['Exit 1', 'Exit 2'],
           );
       await check(beforeQueue).emits(
-        (it) => it.isA<BeforeTransitionEvent<Symbol>>().matchesBeforeTransition(
+        .it()..matchesBeforeTransition(
           machine: machine,
           source: exitError,
           target: other,
         ),
       );
       await check(afterQueue).emits(
-        (it) => it.isA<AfterTransitionEvent<Symbol>>().matchesAfterTransition(
+        .it()..matchesAfterTransition(
           machine: machine,
           source: exitError,
           target: other,
@@ -384,14 +384,14 @@ void main() {
             errors: ['Exit 1', 'Exit 2', 'Entry 1', 'Entry 2'],
           );
       await check(beforeQueue).emits(
-        (it) => it.isA<BeforeTransitionEvent<Symbol>>().matchesBeforeTransition(
+        .it()..matchesBeforeTransition(
           machine: machine,
           source: exitError,
           target: entryError,
         ),
       );
       await check(afterQueue).emits(
-        (it) => it.isA<AfterTransitionEvent<Symbol>>().matchesAfterTransition(
+        .it()..matchesAfterTransition(
           machine: machine,
           source: exitError,
           target: entryError,
@@ -421,7 +421,7 @@ void main() {
       final beforeQueue = StreamQueue(machine.onBeforeTransition);
       machine.current = entryAbort;
       await check(beforeQueue).emits(
-        (it) => it.isA<BeforeTransitionEvent<Symbol>>().matchesBeforeTransition(
+        .it()..matchesBeforeTransition(
           machine: machine,
           source: other,
           target: entryAbort,
@@ -436,7 +436,7 @@ void main() {
       final beforeQueue = StreamQueue(machine.onBeforeTransition);
       machine.current = other;
       await check(beforeQueue).emits(
-        (it) => it.isA<BeforeTransitionEvent<Symbol>>().matchesBeforeTransition(
+        .it()..matchesBeforeTransition(
           machine: machine,
           source: exitAbort,
           target: other,

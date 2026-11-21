@@ -4,19 +4,19 @@ import 'package:statemachine/statemachine.dart';
 /// Extension on [Subject] of [TransitionEvent] providing domain-specific checks.
 extension TransitionEventChecks<T> on Subject<TransitionEvent<T>> {
   /// Extracts the machine.
-  Subject<Machine<T>> get machine => has((e) => e.machine, 'machine');
+  Subject<Machine<T>> get machine => has('machine', (e) => e.machine);
 
   /// Extracts the source state.
-  Subject<State<T>?> get source => has((e) => e.source, 'source');
+  Subject<State<T>?> get source => has('source', (e) => e.source);
 
   /// Extracts the target state.
-  Subject<State<T>?> get target => has((e) => e.target, 'target');
+  Subject<State<T>?> get target => has('target', (e) => e.target);
 }
 
 /// Extension on [Subject] of [BeforeTransitionEvent] providing domain-specific checks.
 extension BeforeTransitionEventChecks<T> on Subject<BeforeTransitionEvent<T>> {
   /// Extracts whether the transition was aborted.
-  Subject<bool> get isAborted => has((e) => e.isAborted, 'isAborted');
+  Subject<bool> get isAborted => has('isAborted', (e) => e.isAborted);
 
   /// Checks expected fields of a [BeforeTransitionEvent].
   void matchesBeforeTransition({
@@ -35,7 +35,7 @@ extension BeforeTransitionEventChecks<T> on Subject<BeforeTransitionEvent<T>> {
 /// Extension on [Subject] of [AfterTransitionEvent] providing domain-specific checks.
 extension AfterTransitionEventChecks<T> on Subject<AfterTransitionEvent<T>> {
   /// Extracts errors list.
-  Subject<List<Object>> get errors => has((e) => e.errors, 'errors');
+  Subject<List<Object>> get errors => has('errors', (e) => e.errors);
 
   /// Checks expected fields of an [AfterTransitionEvent].
   void matchesAfterTransition({
