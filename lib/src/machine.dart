@@ -32,6 +32,9 @@ class Machine<T> {
   /// The current state of this machine.
   State<T>? _current;
 
+  /// Number of state switches, to detect transitions started by transitions.
+  int _switches = 0;
+
   /// Stream controller for events triggered before each transition.
   final StreamController<BeforeTransitionEvent<T>> _beforeTransitionController =
       StreamController.broadcast(sync: true);
@@ -163,9 +166,12 @@ class Machine<T> {
     }
     // Switch to the target state.
     _current = target;
+    final activation = ++_switches;
     // Activate the target state.
     if (target != null) {
       for (final transition in target.transitions) {
+        // An earlier transition might already have left the target state.
+        if (activation != _switches) break;
         try {
           transition.activate();
         } catch (error) {

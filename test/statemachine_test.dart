@@ -447,4 +447,18 @@ void main() {
       await beforeQueue.cancel();
     });
   });
+  test('leaving a state while it is activated', () async {
+    final machine = Machine<String>();
+    final a = machine.newState('a');
+    final b = machine.newState('b');
+    final c = machine.newState('c');
+    b.onEntry(c.enter);
+    b.onTimeout(Duration.zero, a.enter);
+    machine.start();
+    b.enter();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    check(machine.current).equals(c);
+    b.enter();
+    check(machine.current).equals(c);
+  });
 }
