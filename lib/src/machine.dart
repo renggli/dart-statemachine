@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:meta/meta.dart';
 
@@ -32,8 +33,10 @@ class Machine<T> {
   /// The current state of this machine.
   State<T>? _current;
 
-  /// Number of state switches, to detect transitions started by transitions.
-  int _switches = 0;
+  /// Targets of the transitions that still need to run.
+  final _pending = ListQueue<State<T>?>();
+
+  bool _isTransitioning = false;
 
   /// Stream controller for events triggered before each transition.
   final StreamController<BeforeTransitionEvent<T>> _beforeTransitionController =
@@ -131,6 +134,11 @@ class Machine<T> {
   /// If any errors occur during deactivation or activation, they are collected
   /// and passed to the [AfterTransitionEvent]. If the errors are not handled
   /// by listeners, a [TransitionError] is thrown.
+  ///
+  /// Transitions run to completion: if this setter is called while another
+  /// transition is in progress (for example from a callback or a listener), the
+  /// new transition is queued and runs after the current one has finished. A
+  /// [TransitionError] discards the queued transitions.
   set current(/*State<T>|T|Null*/ Object? state) {
     // Find and validate the target state.
     final target = state is State<T>
@@ -143,6 +151,20 @@ class Machine<T> {
     if (target != null && target.machine != this) {
       throw ArgumentError.value(state, 'state', 'Invalid machine');
     }
+    _pending.add(target);
+    if (_isTransitioning) return;
+    _isTransitioning = true;
+    try {
+      while (_pending.isNotEmpty) {
+        _transition(_pending.removeFirst());
+      }
+    } finally {
+      _pending.clear();
+      _isTransitioning = false;
+    }
+  }
+
+  void _transition(State<T>? target) {
     // Notify listeners about the upcoming transition. Check if any of the
     // listeners wish to abort the transition.
     final source = _current;
@@ -166,12 +188,9 @@ class Machine<T> {
     }
     // Switch to the target state.
     _current = target;
-    final activation = ++_switches;
     // Activate the target state.
     if (target != null) {
       for (final transition in target.transitions) {
-        // An earlier transition might already have left the target state.
-        if (activation != _switches) break;
         try {
           transition.activate();
         } catch (error) {
