@@ -251,6 +251,74 @@ void main() {
         'inner exit 1',
       ]);
     });
+    for (final trigger in ['onBefore', 'onExit', 'onEntry', 'onAfter']) {
+      test('re-entrant transition from $trigger', () {
+        final log = <String>[];
+        final machine = Machine<String>();
+        final a = machine.newState('a');
+        final b = machine.newState('b');
+        final c = machine.newState('c');
+        var entered = false;
+        void enterC(String from) {
+          if (from == trigger && !entered) {
+            entered = true;
+            c.enter();
+          }
+        }
+
+        machine.onBeforeTransition.listen((event) {
+          log.add('before ${event.source?.name} ${event.target?.name}');
+          if (event.target == b) enterC('onBefore');
+        });
+        machine.onAfterTransition.listen((event) {
+          log.add('after ${event.source?.name} ${event.target?.name}');
+          if (event.target == b) enterC('onAfter');
+        });
+        a.onExit(() => enterC('onExit'));
+        b
+          ..onEntry(() => enterC('onEntry'))
+          ..onExit(() => log.add('exit b'));
+        machine.start();
+        log.clear();
+        b.enter();
+        check(machine.current).equals(c);
+        check(log).deepEquals([
+          'before a b',
+          'after a b',
+          'before b c',
+          'exit b',
+          'after b c',
+        ]);
+      });
+    }
+    test('leaving a state while it is activated', () async {
+      final machine = Machine<String>();
+      final a = machine.newState('a');
+      final b = machine.newState('b');
+      final c = machine.newState('c');
+      b.onEntry(c.enter);
+      b.onTimeout(Duration.zero, a.enter);
+      machine.start();
+      b.enter();
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      check(machine.current).equals(c);
+      b.enter();
+      check(machine.current).equals(c);
+    });
+    test('error discards queued transitions', () {
+      final machine = Machine<String>();
+      final a = machine.newState('a');
+      final b = machine.newState('b');
+      final c = machine.newState('c');
+      b
+        ..onEntry(c.enter)
+        ..onEntry(() => throw StateError('boom'));
+      machine.start();
+      check(b.enter).throws<TransitionError<String>>();
+      check(machine.current).equals(b);
+      a.enter();
+      check(machine.current).equals(a);
+    });
   });
   group('events', () {
     late Machine<Symbol> machine;
